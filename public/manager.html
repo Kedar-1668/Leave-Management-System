@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manager Dashboard - Leave Management</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="./css/calendar.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-content">
+            <div class="nav-brand">Leave Management</div>
+            <div class="nav-menu">
+                <a href="#" class="nav-link active" onclick="showSection('pending')">Pending Requests</a>
+                <a href="#" class="nav-link" onclick="showSection('all')">All Requests</a>
+                <a href="#" class="nav-link" onclick="showSection('calendar')">Team Calendar</a>
+                <!-- <a href="/admin.html" class="nav-link" style="color: #f59e0b;">⚙️ Manage Users</a> -->
+            </div>
+            <div class="nav-user">
+                <span class="user-name" id="userName"></span>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Pending Requests Section -->
+        <div id="pendingSection" class="section">
+            <h2 class="mb-3">Pending Leave Requests</h2>
+            
+            <div id="pendingAlert"></div>
+            
+            <div class="card">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Leave Type</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Days</th>
+                                <th>Reason</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pendingLeavesTable">
+                            <tr><td colspan="7" class="text-center">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- All Requests Section -->
+        <div id="allSection" class="section hidden">
+            <h2 class="mb-3">All Leave Requests</h2>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Filters</h3>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                    <select id="statusFilter" class="form-select" style="max-width: 200px;" onchange="loadAllLeaves()">
+                        <option value="">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="approved">Approved</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Leave Type</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Days</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                                <th>Comments</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allLeavesTable">
+                            <tr><td colspan="8" class="text-center">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendar Section -->
+        <div id="calendarSection" class="section hidden">
+            <h2 class="mb-3">Team Leave Calendar</h2>
+            
+            <div class="calendar-wrapper">
+                <div class="calendar-header">
+                    <div class="calendar-month" id="currentMonth">January 2026</div>
+                    <div class="calendar-nav">
+                        <button onclick="previousMonth()">◀ Previous</button>
+                        <button onclick="goToToday()">Today</button>
+                        <button onclick="nextMonth()">Next ▶</button>
+                    </div>
+                </div>
+                
+                <div class="calendar-weekdays">
+                    <div class="calendar-weekday">Sun</div>
+                    <div class="calendar-weekday">Mon</div>
+                    <div class="calendar-weekday">Tue</div>
+                    <div class="calendar-weekday">Wed</div>
+                    <div class="calendar-weekday">Thu</div>
+                    <div class="calendar-weekday">Fri</div>
+                    <div class="calendar-weekday">Sat</div>
+                </div>
+                
+                <div class="calendar-days" id="calendarDays">
+                    <!-- Calendar days will be generated here -->
+                </div>
+                
+                <div class="calendar-legend">
+                    <div class="legend-item">
+                        <div class="legend-color legend-approved"></div>
+                        <span>Approved Leave</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color legend-pending"></div>
+                        <span>Pending Leave</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #fee2e2; border-color: #ef4444;"></div>
+                        <span>Rejected Leave</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color legend-today"></div>
+                        <span>Today</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Approval Modal -->
+    <div id="approvalModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Review Leave Request</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modalAlert"></div>
+            <form id="approvalForm">
+                <input type="hidden" id="leaveRequestId">
+                <input type="hidden" id="approvalStatus">
+                
+                <div class="form-group">
+                    <label class="form-label">Comments (Optional)</label>
+                    <textarea id="managerComment" class="form-textarea" placeholder="Add your comments..."></textarea>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-primary">Submit</button>
+                    <button type="button" class="btn" onclick="closeModal()" style="background: #6b7280; color: white;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Day Details Modal -->
+    <div id="dayModal" class="day-modal">
+        <div class="day-modal-content">
+            <div class="day-modal-header">
+                <div class="day-modal-title" id="dayModalTitle">Day Details</div>
+                <button class="modal-close" onclick="closeDayModal()">&times;</button>
+            </div>
+            <div id="dayModalContent">
+                <!-- Leave details will be shown here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="./js/api.js"></script>
+    <script src="./js/auth.js"></script>
+    <script src="./js/calendar.js"></script>
+    <script src="./js/manager.js"></script>
+</body>
+</html>

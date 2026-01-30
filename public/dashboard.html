@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Employee Leave Management</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="./css/calendar.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-content">
+            <div class="nav-brand">Leave Management</div>
+            <div class="nav-menu">
+                <a href="#" class="nav-link active" onclick="showSection('dashboard')">Dashboard</a>
+                <a href="#" class="nav-link" onclick="showSection('request')">Request Leave</a>
+                <a href="#" class="nav-link" onclick="showSection('history')">My Leaves</a>
+                <a href="#" class="nav-link" onclick="showSection('calendar')">Calendar</a>
+            </div>
+            <div class="nav-user">
+                <span class="user-name" id="userName"></span>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Dashboard Section -->
+        <div id="dashboardSection" class="section">
+            <h2 class="mb-3">Dashboard</h2>
+            
+            <div class="stats-grid" id="leaveBalances">
+                <!-- Leave balances will be loaded here -->
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Recent Leave Requests</h3>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Leave Type</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Days</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentLeavesTable">
+                            <tr><td colspan="5" class="text-center">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Request Leave Section -->
+        <div id="requestSection" class="section hidden">
+            <h2 class="mb-3">Request Leave</h2>
+            
+            <div class="card">
+                <div id="requestAlert"></div>
+                
+                <form id="leaveRequestForm">
+                    <div class="form-group">
+                        <label for="leaveType" class="form-label">Leave Type</label>
+                        <select id="leaveType" class="form-select" required>
+                            <option value="">Select leave type</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="startDate" class="form-label">Start Date</label>
+                        <input type="date" id="startDate" class="form-input" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endDate" class="form-label">End Date</label>
+                        <input type="date" id="endDate" class="form-input" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reason" class="form-label">Reason</label>
+                        <textarea id="reason" class="form-textarea" required placeholder="Enter reason for leave"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Submit Request</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Leave History Section -->
+        <div id="historySection" class="section hidden">
+            <h2 class="mb-3">My Leave History</h2>
+            
+            <div class="card">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Leave Type</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Days</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                                <th>Comments</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaveHistoryTable">
+                            <tr><td colspan="7" class="text-center">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendar Section -->
+        <div id="calendarSection" class="section hidden">
+            <h2 class="mb-3">Leave Calendar</h2>
+            
+            <div class="calendar-wrapper">
+                <div class="calendar-header">
+                    <div class="calendar-month" id="currentMonth">January 2026</div>
+                    <div class="calendar-nav">
+                        <button onclick="previousMonth()">< Previous</button>
+                        <button onclick="goToToday()">Today</button>
+                        <button onclick="nextMonth()">Next ></button>
+                    </div>
+                </div>
+                
+                <div class="calendar-weekdays">
+                    <div class="calendar-weekday">Sun</div>
+                    <div class="calendar-weekday">Mon</div>
+                    <div class="calendar-weekday">Tue</div>
+                    <div class="calendar-weekday">Wed</div>
+                    <div class="calendar-weekday">Thu</div>
+                    <div class="calendar-weekday">Fri</div>
+                    <div class="calendar-weekday">Sat</div>
+                </div>
+                
+                <div class="calendar-days" id="calendarDays">
+                    <!-- Calendar days will be generated here -->
+                </div>
+                
+                <div class="calendar-legend">
+                    <div class="legend-item">
+                        <div class="legend-color legend-approved"></div>
+                        <span>Approved Leave</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color legend-pending"></div>
+                        <span>Pending Leave</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #fee2e2; border-color: #ef4444;"></div>
+                        <span>Rejected Leave</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color legend-today"></div>
+                        <span>Today</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Day Details Modal -->
+    <div id="dayModal" class="day-modal">
+        <div class="day-modal-content">
+            <div class="day-modal-header">
+                <div class="day-modal-title" id="dayModalTitle">Day Details</div>
+                <button class="modal-close" onclick="closeDayModal()">&times;</button>
+            </div>
+            <div id="dayModalContent">
+                <!-- Leave details will be shown here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="./js/api.js"></script>
+    <script src="./js/auth.js"></script>
+    <script src="./js/calendar.js"></script>
+    <script src="./js/dashboard.js"></script>
+</body>
+</html>
