@@ -241,12 +241,13 @@ const leaveController = {
     },
 
     // Get calendar data (all approved and pending leaves)
+    // Get calendar data (approved, pending, rejected)
     getCalendar: async (req, res) => {
         try {
             let query = `
                 SELECT lr.id, lr.start_date, lr.end_date, lr.total_days, lr.status,
-                       u.name as employee_name, u.id as employee_id,
-                       lt.name as leave_type_name
+                    u.name AS employee_name, u.id AS employee_id,
+                    lt.name AS leave_type_name
                 FROM leave_requests lr
                 JOIN users u ON lr.user_id = u.id
                 JOIN leave_types lt ON lr.leave_type_id = lt.id
@@ -255,17 +256,22 @@ const leaveController = {
 
             const params = [];
 
-            // If employee, show only their leaves
             if (req.user.role === 'employee') {
+                // Employee → only their own leaves
                 query += ' AND lr.user_id = ?';
                 params.push(req.user.id);
             } else {
-                // If manager, show their team's leaves
-                query += ' AND u.manager_id = ?';
-                params.push(req.user.id);
+                // Manager → own leaves + team leaves
+                query += `
+                    AND (
+                        u.manager_id = ?
+                        OR u.id = ?
+                    )
+                `;
+                params.push(req.user.id, req.user.id);
             }
 
-            query += ' ORDER BY lr.start_date DESC';
+            query += ' ORDER BY lr.start_date ASC';
 
             const [leaves] = await db.query(query, params);
 
@@ -275,6 +281,7 @@ const leaveController = {
             res.status(500).json({ error: 'Server error' });
         }
     }
+
 };
 
 module.exports = leaveController;

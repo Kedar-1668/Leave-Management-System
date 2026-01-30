@@ -36,17 +36,20 @@ function showSection(sectionName) {
         // Load data for the section
         if (sectionName === 'history') {
             loadLeaveHistory();
-        } else if (sectionName === 'calendar') {
+        }else if (sectionName === 'calendar') {
             document.getElementById('calendarSection').classList.remove('hidden');
 
+            // ✅ Initialize calendar ONLY when section is visible
             if (!window.calendarInitialized) {
                 initCalendar();
                 window.calendarInitialized = true;
             }
+        } 
+
         }
 
     }
-}
+
 
 // Load dashboard data
 async function loadDashboard() {

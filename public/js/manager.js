@@ -38,7 +38,7 @@ function showSection(sectionName) {
         } else if (sectionName === 'all') {
             loadAllLeaves();
         } else if (sectionName === 'calendar') {
-            loadTeamCalendar();
+            initCalendar();
         }
     }
 }
@@ -171,59 +171,59 @@ document.getElementById('approvalModal').addEventListener('click', function(e) {
 });
 
 // Load team calendar
-async function loadTeamCalendar() {
-    try {
-        const result = await leaveAPI.getCalendar();
-        displayTeamCalendar(result.leaves);
-    } catch (error) {
-        console.error('Error loading team calendar:', error);
-    }
-}
+// async function loadTeamCalendar() {
+//     try {
+//         const result = await leaveAPI.getCalendar();
+//         displayTeamCalendar(result.leaves);
+//     } catch (error) {
+//         console.error('Error loading team calendar:', error);
+//     }
+// }
 
 // Display team calendar
-function displayTeamCalendar(leaves) {
-    const container = document.getElementById('calendarContent');
+// function displayTeamCalendar(leaves) {
+//     const container = document.getElementById('calendarContent');
     
-    if (leaves.length === 0) {
-        container.innerHTML = '<p class="text-center">No approved leaves to display.</p>';
-        return;
-    }
+//     if (leaves.length === 0) {
+//         container.innerHTML = '<p class="text-center">No approved leaves to display.</p>';
+//         return;
+//     }
     
-    // Group leaves by month
-    const leavesByMonth = {};
-    leaves.forEach(leave => {
-        const date = new Date(leave.start_date);
-        const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+//     // Group leaves by month
+//     const leavesByMonth = {};
+//     leaves.forEach(leave => {
+//         const date = new Date(leave.start_date);
+//         const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
         
-        if (!leavesByMonth[monthKey]) {
-            leavesByMonth[monthKey] = [];
-        }
-        leavesByMonth[monthKey].push(leave);
-    });
+//         if (!leavesByMonth[monthKey]) {
+//             leavesByMonth[monthKey] = [];
+//         }
+//         leavesByMonth[monthKey].push(leave);
+//     });
     
-    // Display leaves grouped by month
-    container.innerHTML = Object.keys(leavesByMonth)
-        .sort()
-        .reverse()
-        .map(monthKey => {
-            const [year, month] = monthKey.split('-');
-            const monthName = new Date(year, parseInt(month) - 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+//     // Display leaves grouped by month
+//     container.innerHTML = Object.keys(leavesByMonth)
+//         .sort()
+//         .reverse()
+//         .map(monthKey => {
+//             const [year, month] = monthKey.split('-');
+//             const monthName = new Date(year, parseInt(month) - 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
             
-            return `
-                <div style="margin-bottom: 2rem;">
-                    <h3 style="margin-bottom: 1rem; color: var(--primary-color);">${monthName}</h3>
-                    ${leavesByMonth[monthKey].map(leave => `
-                        <div class="leave-item">
-                            <div class="leave-item-header">
-                                <span class="leave-item-name">${leave.employee_name} - ${leave.leave_type_name}</span>
-                                <span class="badge badge-approved">${leave.total_days} days</span>
-                            </div>
-                            <div class="leave-item-dates">
-                                ${formatDate(leave.start_date)} - ${formatDate(leave.end_date)}
-                            </div>
-                        </div>
-                    `).join('')}
-                </div>
-            `;
-        }).join('');
-}
+//             return `
+//                 <div style="margin-bottom: 2rem;">
+//                     <h3 style="margin-bottom: 1rem; color: var(--primary-color);">${monthName}</h3>
+//                     ${leavesByMonth[monthKey].map(leave => `
+//                         <div class="leave-item">
+//                             <div class="leave-item-header">
+//                                 <span class="leave-item-name">${leave.employee_name} - ${leave.leave_type_name}</span>
+//                                 <span class="badge badge-approved">${leave.total_days} days</span>
+//                             </div>
+//                             <div class="leave-item-dates">
+//                                 ${formatDate(leave.start_date)} - ${formatDate(leave.end_date)}
+//                             </div>
+//                         </div>
+//                     `).join('')}
+//                 </div>
+//             `;
+//         }).join('');
+// }

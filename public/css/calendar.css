@@ -55,19 +55,19 @@
 }
 
 /* APPROVED */
-.calendar-day.has-leave.approved {
+.calendar-day.approved {
     background: #d1fae5;
     border: 2px solid #10b981;
 }
 
 /* PENDING */
-.calendar-day.has-leave.pending {
+.calendar-day.pending {
     background: #fef3c7;
     border: 2px solid #f59e0b;
 }
 
 /* REJECTED */
-.calendar-day.has-leave.rejected {
+.calendar-day.rejected {
     background: #fee2e2;
     border: 2px solid #ef4444;
 }

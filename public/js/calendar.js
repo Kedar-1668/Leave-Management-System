@@ -1,6 +1,10 @@
 let currentDate = new Date();
 let calendarLeaves = [];
 
+function toYMD(date) {
+    return date.toISOString().split('T')[0];
+}
+
 async function fetchCalendarLeaves() {
     const response = await fetch('http://localhost:3000/api/leaves/calendar', {
         headers: {
@@ -23,11 +27,12 @@ async function initCalendar() {
 
         calendarLeaves = (result.leaves || []).map(l => ({
             ...l,
-            status: l.status.toLowerCase()
+            status: String(l.status).trim().toLowerCase()
         }));
 
-        renderCalendar();   
+        console.log('Calendar leaves loaded:', calendarLeaves.length);
 
+        renderCalendar();
     } catch (error) {
         console.error('Calendar init error:', error);
     }
@@ -65,32 +70,24 @@ function createDay(day, otherMonth = false) {
         return div;
     }
 
-    const checkDate = new Date(
-        currentDate.getFullYear(),
-        currentDate.getMonth(),
-        day
-    );
-    checkDate.setHours(0,0,0,0);
-
-    const leaves = calendarLeaves.filter(l => {
-        const check = new Date(
+    // YYYY-MM-DD string for the calendar cell
+    const dayStr = toYMD(
+        new Date(
             currentDate.getFullYear(),
             currentDate.getMonth(),
             day
-        );
-        check.setHours(0,0,0,0);
+        )
+    );
 
-        const start = new Date(l.start_date);
-        const end = new Date(l.end_date);
+    // Find leaves covering this day
+    const leaves = calendarLeaves.filter(l => {
+        const start = l.start_date.split('T')[0];
+        const end   = l.end_date.split('T')[0];
 
-        start.setHours(0,0,0,0);
-        end.setHours(0,0,0,0);
-
-        return check.getTime() >= start.getTime() &&
-            check.getTime() <= end.getTime();
+        return dayStr >= start && dayStr <= end;
     });
 
-
+    // Apply leave colors
     if (leaves.length > 0) {
         div.classList.add('has-leave');
 
@@ -104,22 +101,20 @@ function createDay(day, otherMonth = false) {
             div.classList.add('approved');
         }
 
-        div.onclick = () => showDayDetails(
-            checkDate.toISOString().split('T')[0],
-            leaves
-        );
+        // Click to open modal
+        div.onclick = () => showDayDetails(dayStr, leaves);
     }
 
-    const today = new Date();
-    today.setHours(0,0,0,0);
-
-    if (!leaves.length && checkDate.getTime() === today.getTime()) {
+    // Today highlight (only if no leave)
+    const todayStr = toYMD(new Date());
+    if (!leaves.length && dayStr === todayStr) {
         div.classList.add('today');
     }
 
     div.innerHTML = `<div class="day-number">${day}</div>`;
     return div;
 }
+
 
 
 
