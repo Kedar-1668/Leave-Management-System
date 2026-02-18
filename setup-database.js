@@ -2,7 +2,7 @@ const mysql = require('mysql2/promise');
 require('dotenv').config();
 
 async function setupDatabase() {
-    console.log('🚀 Starting Database Setup...\n');
+    console.log('Starting Database Setup...\n');
 
     let connection;
     

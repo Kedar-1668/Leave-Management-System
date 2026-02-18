@@ -15,7 +15,7 @@
                 <a href="#" class="nav-link active" onclick="showSection('pending')">Pending Requests</a>
                 <a href="#" class="nav-link" onclick="showSection('all')">All Requests</a>
                 <a href="#" class="nav-link" onclick="showSection('calendar')">Team Calendar</a>
-                <!-- <a href="/admin.html" class="nav-link" style="color: #f59e0b;">⚙️ Manage Users</a> -->
+                <!-- <a href="/admin.html" class="nav-link" style="color: #f59e0b;">Manage Users</a> -->
             </div>
             <div class="nav-user">
                 <span class="user-name" id="userName"></span>
@@ -102,9 +102,9 @@
                 <div class="calendar-header">
                     <div class="calendar-month" id="currentMonth">January 2026</div>
                     <div class="calendar-nav">
-                        <button onclick="previousMonth()">◀ Previous</button>
+                        <button onclick="previousMonth()">⮜ Previous</button>
                         <button onclick="goToToday()">Today</button>
-                        <button onclick="nextMonth()">Next ▶</button>
+                        <button onclick="nextMonth()">Next ⮞</button>
                     </div>
                 </div>
                 
@@ -132,7 +132,7 @@
                         <span>Pending Leave</span>
                     </div>
                     <div class="legend-item">
-                        <div class="legend-color" style="background: #fee2e2; border-color: #ef4444;"></div>
+                        <div class="legend-color legend-rejected"></div>
                         <span>Rejected Leave</span>
                     </div>
                     <div class="legend-item">
